@@ -1,3 +1,5 @@
+from data.tickets import TICKETS
+
 GET_TICKET_DETAILS_TOOL = {
     "type": "function",
     "name": "get_ticket",
@@ -15,3 +17,13 @@ GET_TICKET_DETAILS_TOOL = {
     "required": ["ticket_id"],
     "additionalProperties": False # In order to add any other parameters
 }
+
+# No need to make the function ASYNC since it does not read from teh database (it is just mcok data)
+def get_ticket(ticket_id: int):
+    for ticket in TICKETS:
+        if ticket["id"] == ticket_id:
+            return ticket
+
+    return {
+        "error": f"Ticket with ID {ticket_id} was not found."
+    }
