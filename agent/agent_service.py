@@ -6,7 +6,7 @@ class AgentService:
         self.llm_service = LlmService()
 
     async def run(self, message: str):
-        reply = await self.llm_service.generate(message, AGENT_INSTRUCTIONS)
+        reply = await self.llm_service.generate_With_Tools(message, AGENT_INSTRUCTIONS)
         return {
             "reply": reply,
             "message": message
