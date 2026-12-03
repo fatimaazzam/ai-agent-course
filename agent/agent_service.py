@@ -1,14 +1,12 @@
-from openai import OpenAI
-from config import OPENAI_API_KEY, OPENAI_MODEL
+from llm.llm_service import LlmService
 
 class AgentService:
     def __init__(self):
-        self.client = OpenAI(api_key=OPENAI_API_KEY)
-        self.model = OPENAI_MODEL
+        self.llm_service = LlmService()
 
-    def run(self, message: str):
-
+    async def run(self, message: str):
+        reply = await self.llm_service.generate(message)
         return {
-            "reply": "running agent ..",
+            "reply": reply,
             "message": message
         }

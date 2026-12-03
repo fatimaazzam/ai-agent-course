@@ -17,5 +17,5 @@ class AgentRequest(BaseModel):
 @router.post("/chat")
 async def run_agent(request: AgentRequest):
     return {
-        "response" : agent_service.run(request.message)
+        "response" : await agent_service.run(request.message)
     }
