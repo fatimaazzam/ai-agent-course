@@ -1,6 +1,7 @@
 from openai import AsyncOpenAI
 from openai.resources.skills.versions import content
 from tools.get_ticket_tool import GET_TICKET_DETAILS_TOOL
+from tools.get_user_tool import GET_USER_TOOL
 from openai.types.responses import ResponseInputItem
 
 from config import OPENAI_API_KEY, OPENAI_MODEL, GROQ_API_KEY, GROQ_API_MODEL, GROQ_API_URL
@@ -27,15 +28,14 @@ class LlmService:
 
     async def generate_With_Tools(self,
                                   input: ResponseInputItem,
-                                  instructions: str,
-                                  tool_choice: str | None = "auto"):
+                                  instructions: str):
         return await self._client.responses.create(
             model=self._model,
             input=input,
             instructions=instructions,
-            tools=[GET_TICKET_DETAILS_TOOL],
-            tool_choice=tool_choice,
-            parallel_tool_calls=False, # In order to choose only one tool
+            tools=[GET_TICKET_DETAILS_TOOL, GET_USER_TOOL],
+            tool_choice='auto',
+            parallel_tool_calls=False, # In order to choose only one tool each time
             # store=False    #TODO it is commited since GROQ key is used not the open API
         )
 
