@@ -4,20 +4,20 @@ TICKETS = [
         "title": "Water leakage",
         "description": "Water is leaking from the kitchen pipe.",
         "status": "open",
-        "assigneeTo": "John Smith"
+        "assigneeTo": 1
     },
     {
         "id": 2,
         "title": "Internet connection",
         "description": "Internet connection is not working.",
         "status": "in_progress",
-        "assigneeTo": "Sarah Johnson"
+        "assigneeTo": 2
     },
     {
         "id": 3,
         "title": "Electricity issue",
         "description": "There is no electricity in the office.",
         "status": "closed",
-        "assigneeTo": "Michael Brown"
+        "assigneeTo": 3
     }
 ]
