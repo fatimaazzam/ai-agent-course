@@ -1,3 +1,4 @@
+from data.users import users
 
 GET_USER_TOOL = {
     "type": "function",
@@ -16,3 +17,11 @@ GET_USER_TOOL = {
     "required": ["user_id"],
     "additionalProperties": False # In order to add any other parameters
 }
+
+def get_user(user_id):
+    for user in users:
+        if user['id'] == user_id:
+            return user
+    return {
+        "error": f"User with ID {user_id} was not found."
+    }
