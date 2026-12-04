@@ -4,10 +4,12 @@ from tools.get_ticket_tool import get_ticket
 from tools.get_user_tool import get_user
 from llm.llm_service import LlmService
 from agent.agent_instructions import AGENT_INSTRUCTIONS
+from tools.tool_registry_service import ToolRegistryService
 
 class AgentService:
     def __init__(self):
         self.llm_service = LlmService()
+        self._tool_registry = ToolRegistryService()
 
     async def run(self, message: str):
         input = [
@@ -37,12 +39,9 @@ class AgentService:
             tool_call = tool_call[0]
 
             args = json.loads(tool_call.arguments)
-            result = dict()
+            result = self._tool_registry.execute(tool_call.name, args)
 
-            if tool_call.name == "get_ticket":
-                result = get_ticket(**args)
-            elif tool_call.name == "get_user":
-                result = get_user(**args)
+
 
             input.extend(reply.output)
 
@@ -54,7 +53,7 @@ class AgentService:
                 }
             )
 
-            
+
         return {
             "reply": "Max iteration reached",
             "iteration": iteration
