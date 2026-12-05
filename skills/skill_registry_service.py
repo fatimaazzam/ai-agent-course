@@ -1,5 +1,3 @@
-from openai.types import skill
-
 from skills.ticket_overview_skill import TICKET_OVERVIEW_SKILL
 from skills.ticket_reply_skill import TICKET_REPLY_SKILL
 
