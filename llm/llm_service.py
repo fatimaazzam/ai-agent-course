@@ -11,7 +11,7 @@ class LlmService:
     def __init__(self):
         self._client = AsyncOpenAI(api_key=GROQ_API_KEY, base_url=GROQ_API_URL)
         self._model = GROQ_API_MODEL
-        self._tool_registery = ToolRegistryService()
+        self._tool_registry = ToolRegistryService()
 
 
     async def generate(self, message:str, instructions:str):
@@ -35,7 +35,7 @@ class LlmService:
             model=self._model,
             input=input,
             instructions=instructions,
-            tools=self._tool_registery.get_definition(),
+            tools=self._tool_registry.get_definition(),
             tool_choice='auto',
             parallel_tool_calls=False, # In order to choose only one tool each time
             # store=False    #TODO it is commited since GROQ key is used not the open API
