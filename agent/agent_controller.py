@@ -11,11 +11,12 @@ class AgentRequest(BaseModel):
     message: Annotated[
         str,
     StringConstraints(min_length=1, strip_whitespace=True)]
+    session_id: str
 
 
 
 @router.post("/chat")
 async def run_agent(request: AgentRequest):
     return {
-        "response" : await agent_service.run(request.message)
+        "response" : await agent_service.run(request.message, request.session_id)
     }

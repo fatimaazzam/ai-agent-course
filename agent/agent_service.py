@@ -15,8 +15,8 @@ class AgentService:
         self._skill_registry = SkillRegistryService()
         self._memory_service = MemoryService()
 
-    async def run(self, message: str):
-        input = self._memory_service.get_history()
+    async def run(self, message: str, session_id: str):
+        input = self._memory_service.get_history(session_id)
         input.append({"role":'user', "content":message})
         # Build agent loop
         max_iteration = 5
@@ -37,9 +37,10 @@ class AgentService:
             has_tool_call = bool(tool_call)
 
             if not has_tool_call:
-                self._memory_service.save_history(input)
+                self._memory_service.save_history(input, session_id)
                 return {
                     "reply": reply.output_text,
+                    "session_id": session_id,
                     "skill": skill["name"] if skill else None,
                     "iteration": iteration
 
