@@ -26,9 +26,11 @@ class AgentService:
 
         while iteration < max_iteration:
             iteration += 1
-            skill = await self._get_skill(message)
+            skill_name = await self.llm_service.select_skill(message, self._skill_registry.get_definition())
+            skill = self._skill_registry.get_skill(skill_name)
 
-            reply = await self.llm_service.generate_with_tools(input, self._build_instructions(skill))
+            skill_instructions = self._skill_registry.get_instructions(skill_name)
+            reply = await self.llm_service.generate_with_tools(input, self._build_instructions(skill_instructions))
 
             tool_call = list(
                 filter(lambda item: item.type == "function_call", reply.output)
@@ -63,20 +65,7 @@ class AgentService:
             "iteration": iteration
         }
 
-    async def _get_skill(self, message: str) -> dict[str, str] | None:
-        skill_name = await self.llm_service.select_skill(message, self._skill_registry.get_definition())
-        skill = self._skill_registry.get_skill(skill_name)
-        return skill
 
-    def _build_instructions(self, skill):
-        skill_instructions = ""
-        if skill:
-            skill_instructions = f"""
-            Selected Skill:
-            Name: {skill["name"]}
-            Description: {skill["description"]}
-            Instructions: {skill["instructions"]}
-    
-            """
 
+    def _build_instructions(self, skill_instructions):
         return AGENT_INSTRUCTIONS + "\n" + skill_instructions
