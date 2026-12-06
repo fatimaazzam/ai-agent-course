@@ -28,7 +28,7 @@ class LlmService:
         )
         return response.output_text
 
-    async def generate_With_Tools(self,
+    async def generate_with_tools(self,
                                   input: ResponseInputItem,
                                   instructions: str):
         return await self._client.responses.create(

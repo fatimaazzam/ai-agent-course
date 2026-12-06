@@ -23,7 +23,7 @@ class AgentService:
 
         while iteration < max_iteration:
             iteration += 1
-            reply = await self.llm_service.generate_With_Tools(input, self._build_instructions())
+            reply = await self.llm_service.generate_with_tools(input, self._build_instructions())
 
             tool_call = list(
                 filter(lambda item: item.type == "function_call", reply.output)
