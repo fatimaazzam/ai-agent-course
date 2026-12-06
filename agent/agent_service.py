@@ -6,31 +6,30 @@ from agent.agent_instructions import AGENT_INSTRUCTIONS
 from tools.tool_registry_service import ToolRegistryService
 from skills.ticket_overview_skill import TICKET_OVERVIEW_SKILL
 from skills.skill_registry_service import SkillRegistryService
+from memory.memory_service import MemoryService
 
 class AgentService:
     def __init__(self):
-        self.llm_service = LlmService()
+        self._llm_service = LlmService()
         self._tool_registry = ToolRegistryService()
         self._skill_registry = SkillRegistryService()
+        self._memory_service = MemoryService()
 
     async def run(self, message: str):
-        input = [
-            {
-                "role": "user",
-                "content": message
-            }
-        ]
+        input = self._memory_service.get_history()
+        input.append({"role":'user', "content":message})
         # Build agent loop
         max_iteration = 5
         iteration = 0
 
         while iteration < max_iteration:
             iteration += 1
-            skill_name = await self.llm_service.select_skill(message, self._skill_registry.get_definition())
+            skill_name = await self._llm_service.select_skill(message, self._skill_registry.get_definition())
             skill = self._skill_registry.get_skill(skill_name)
 
             skill_instructions = self._skill_registry.get_instructions(skill_name)
-            reply = await self.llm_service.generate_with_tools(input, self._build_instructions(skill_instructions))
+            reply = await self._llm_service.generate_with_tools(input, self._build_instructions(skill_instructions))
+            input.extend(reply.output) # Add LLM output items to the current input list
 
             tool_call = list(
                 filter(lambda item: item.type == "function_call", reply.output)
@@ -38,6 +37,7 @@ class AgentService:
             has_tool_call = bool(tool_call)
 
             if not has_tool_call:
+                self._memory_service.save_history(input)
                 return {
                     "reply": reply.output_text,
                     "skill": skill["name"] if skill else None,

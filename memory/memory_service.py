@@ -8,4 +8,4 @@ class MemoryService:
         return self._history
 
     def save_history(self, message):
-        self._history.append(message)
+        self._history.extend(message)
