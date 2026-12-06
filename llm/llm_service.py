@@ -1,5 +1,9 @@
+import json
+
 from openai import AsyncOpenAI
 from openai.resources.skills.versions import content
+from pip._internal.utils import retry
+
 from tools.get_ticket_tool import GET_TICKET_DETAILS_TOOL
 from tools.get_user_tool import GET_USER_TOOL
 from openai.types.responses import ResponseInputItem
@@ -40,4 +44,25 @@ class LlmService:
             parallel_tool_calls=False, # In order to choose only one tool each time
             # store=False    #TODO it is commited since GROQ key is used not the open API
         )
+
+    async def select_skill(self, message:str, skills:[]):
+        instructions = f"""
+        Select the most suitable skill for the user's request.
+        Return only the skill name.
+        if no skill is suitable return none.
+    
+        """
+
+        input = f"""
+         Available skills:
+        {json.dumps(skills)}
+        
+        User request: {message}
+        """
+        response = await self._client.responses.create(
+            model=self._model,
+            input=input,
+            instructions=instructions
+        )
+        return response.output_text.strip()
 
