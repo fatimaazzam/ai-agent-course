@@ -4,6 +4,14 @@ A Python-based AI agent built with **FastAPI**. The agent uses an LLM to
 understand user requests, select relevant skills, call registered tools
 when needed, and maintain conversation history in a MySQL database.
 
+## About This Project
+
+This project was developed while following the [AI Agent Development Course](https://www.youtube.com/watch?v=m7FygoQeVec&list=PLdYRjtcmHo-E&index=1) by **Amr Lotfy**.
+
+The instructor demonstrates the implementation using Node.js and NestJS. I chose to implement the project using Python and FastAPI, adapting the concepts and architecture explained throughout the course to a different technology stack.
+
+Code comments are also included based on the instructor's explanations to document the concepts and implementation.
+
 ## Features
 
 -   **FastAPI API** for receiving chat requests.
