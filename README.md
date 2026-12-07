@@ -27,19 +27,18 @@ Code comments are also included based on the instructor's explanations to docume
 -   **Context limit** that sends only a recent portion of the
     conversation history to the LLM.
 -   **Database migrations** managed with Alembic.
-
 ## Technology Stack
 
-  Area                  Technology
-  --------------------- -------------------
-  Language              Python
-  API framework         FastAPI
-  LLM client            OpenAI Python SDK
-  LLM provider          Groq
-  Database              MySQL
-  ORM                   SQLAlchemy
-  Database migrations   Alembic
-  ASGI server           Uvicorn
+| Area                  | Technology         |
+|-----------------------|--------------------|
+| Language              | Python             |
+| API Framework         | FastAPI            |
+| LLM Client            | OpenAI Python SDK  |
+| LLM Provider          | Groq               |
+| Database              | MySQL              |
+| ORM                   | SQLAlchemy         |
+| Database Migrations   | Alembic            |
+| ASGI Server           | Uvicorn            |
 
 ## Project Structure
 
