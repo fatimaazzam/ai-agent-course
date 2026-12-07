@@ -246,7 +246,7 @@ Content-Type: application/json
 ``` json
 {
   "message": "Show me the details of ticket 123",
-  "session_id": "conversation-123"
+  "session_id": "123"
 }
 ```
 
