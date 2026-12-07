@@ -16,12 +16,25 @@ class AgentService:
     async def run(self, message: str, session_id: str):
 
         # Retriev the previous history
-        histroy = await self._memory_service.get_history(session_id)
+        history = await self._memory_service.get_history(session_id)
+
+        # Limit context to the last 20 history items
+        context_limit = 20
+        last_20_messages = history[-context_limit:]
+
+        # Avoide functions calls
+        start_index = next(
+            (i for i, item in enumerate(last_20_messages)
+             if item.get("role") == "user"),
+            len(last_20_messages)
+        )
+
+        recent_history = last_20_messages[start_index:]
 
         user_message = {
             "role": 'user', "content": message
         }
-        input = [*histroy, user_message]
+        input = [*recent_history, user_message]
 
         # Only message that we need to save (avoide duplicate messages)
         new_message = [user_message]
