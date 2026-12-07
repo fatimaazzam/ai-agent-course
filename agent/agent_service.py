@@ -8,6 +8,10 @@ from skills.ticket_overview_skill import TICKET_OVERVIEW_SKILL
 from skills.skill_registry_service import SkillRegistryService
 from memory.memory_service import MemoryService
 
+# Constants
+MAX_AGENT_ITERATIONS = 5
+MAX_CONTEXT_ITEMS = 20
+
 class AgentService:
     def __init__(self):
         self._llm_service = LlmService()
@@ -28,15 +32,14 @@ class AgentService:
         new_message = [user_message]
 
         # Build agent loop
-        max_iteration = 5
         iteration = 0
-
-        while iteration < max_iteration:
+        while iteration < MAX_AGENT_ITERATIONS:
             iteration += 1
 
             skill, skill_instructions = await self.get_skill_instructions(message)
 
             reply = await self._llm_service.generate_with_tools(input, self._build_instructions(skill_instructions))
+
             input.extend(reply.output) # Add LLM output items to the current input list
             new_message.extend([
                 item.model_dump(mode="json")
@@ -80,9 +83,11 @@ class AgentService:
         }
 
     async def get_skill_instructions(self, message: str) -> tuple[str, dict[str, str] | None]:
+
         skill_name = await self._llm_service.select_skill(message, self._skill_registry.get_definition())
         skill = self._skill_registry.get_skill(skill_name)
         skill_instructions = self._skill_registry.get_instructions(skill_name)
+        
         return skill, skill_instructions
 
 
@@ -92,8 +97,7 @@ class AgentService:
         history = await self._memory_service.get_history(session_id)
 
         # Limit context to the last 20 history items
-        context_limit = 20
-        last_20_messages = history[-context_limit:]
+        last_20_messages = history[-MAX_CONTEXT_ITEMS:]
 
         # Avoide functions calls
         start_index = next(
