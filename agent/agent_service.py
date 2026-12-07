@@ -1,6 +1,4 @@
 import json.encoder
-import this
-from unittest import result
 from llm.llm_service import LlmService
 from agent.agent_instructions import AGENT_INSTRUCTIONS
 from tools.tool_registry_service import ToolRegistryService
@@ -16,20 +14,35 @@ class AgentService:
         self._memory_service = MemoryService()
 
     async def run(self, message: str, session_id: str):
-        input = self._memory_service.get_history(session_id)
-        input.append({"role":'user', "content":message})
+
+        # Retriev the previous history
+        histroy = await self._memory_service.get_history(session_id)
+
+        user_message = {
+            "role": 'user', "content": message
+        }
+        input = [*histroy, user_message]
+
+        # Only message that we need to save (avoide duplicate messages)
+        new_message = [user_message]
+
         # Build agent loop
         max_iteration = 5
         iteration = 0
 
         while iteration < max_iteration:
             iteration += 1
+
             skill_name = await self._llm_service.select_skill(message, self._skill_registry.get_definition())
             skill = self._skill_registry.get_skill(skill_name)
-
             skill_instructions = self._skill_registry.get_instructions(skill_name)
+
             reply = await self._llm_service.generate_with_tools(input, self._build_instructions(skill_instructions))
             input.extend(reply.output) # Add LLM output items to the current input list
+            new_message.extend([
+                item.model_dump(mode="json")
+                for item in reply.output
+            ])
 
             tool_call = list(
                 filter(lambda item: item.type == "function_call", reply.output)
@@ -37,7 +50,7 @@ class AgentService:
             has_tool_call = bool(tool_call)
 
             if not has_tool_call:
-                self._memory_service.save_history(input, session_id)
+                await self._memory_service.save_history(new_message, session_id)
                 return {
                     "reply": reply.output_text,
                     "session_id": session_id,
@@ -50,15 +63,16 @@ class AgentService:
             args = json.loads(tool_call.arguments)
             result = self._tool_registry.execute(tool_call.name, args)
 
-            input.extend(reply.output)
-
-            input.append(
-                {
+            tool_results = {
                     "type": "function_call_output",
                     "call_id": tool_call.call_id,
                     "output": json.dumps(result)
                 }
+
+            input.append(
+                tool_results
             )
+            new_message.append(tool_results)
 
 
         return {
